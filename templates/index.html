@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Рекомендации по одежде</title>
+    <title>Подбор одежды по погоде</title>
     <style>
         * {
             box-sizing: border-box;
@@ -20,7 +20,7 @@
         }
 
         .container {
-            max-width: 900px;
+            max-width: 960px;
             margin: 0 auto;
         }
 
@@ -56,35 +56,81 @@
             font-size: 14px;
         }
 
-        .form-group textarea {
-            width: 100%;
-            min-height: 120px;
-            padding: 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            font-family: 'Courier New', monospace;
-            font-size: 13px;
-            resize: vertical;
-            tab-size: 2;
+        .form-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: flex-end;
         }
 
-        .form-group textarea:focus {
+        .form-row .form-group {
+            flex: 1;
+            min-width: 180px;
+            margin-bottom: 0;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="date"]:focus {
             outline: none;
             border-color: #0f3460;
             box-shadow: 0 0 0 3px rgba(15,52,96,0.12);
         }
 
+        .file-input-wrapper {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #fff;
+        }
+
+        .file-input-wrapper input[type="file"]::file-selector-button {
+            padding: 6px 14px;
+            background: #e5e7eb;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            margin-right: 8px;
+            transition: background 0.2s;
+        }
+
+        .file-input-wrapper input[type="file"]::file-selector-button:hover {
+            background: #d1d5db;
+        }
+
         .btn {
             display: inline-block;
-            padding: 12px 28px;
+            padding: 10px 24px;
             background: #0f3460;
             color: #fff;
             border: none;
             border-radius: 8px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.2s, opacity 0.2s;
+            white-space: nowrap;
         }
 
         .btn:hover {
@@ -104,16 +150,26 @@
             background: #4b5563;
         }
 
+        .btn-success {
+            background: #16a34a;
+        }
+
+        .btn-success:hover {
+            background: #15803d;
+        }
+
         .actions {
             display: flex;
             gap: 12px;
             align-items: center;
             flex-wrap: wrap;
+            margin-top: 8px;
         }
 
         .status {
             font-size: 13px;
             color: #6b7280;
+            margin-left: auto;
         }
 
         .status.loading {
@@ -131,7 +187,7 @@
 
         #output {
             white-space: pre-wrap;
-            font-family: 'Courier New', monospace;
+            font-family: 'Courier New', Consolas, monospace;
             font-size: 13px;
             line-height: 1.6;
             background: #1e293b;
@@ -142,46 +198,74 @@
             overflow: auto;
         }
 
-        #output .json-key {
-            color: #93c5fd;
+        #output .section-header {
+            color: #fbbf24;
+            font-weight: bold;
         }
 
-        #output .json-string {
+        #output .date-header {
+            color: #93c5fd;
+            font-weight: bold;
+        }
+
+        #output .weather-info {
             color: #86efac;
         }
 
-        #output .json-number {
-            color: #fde68a;
-        }
-
-        #output .json-boolean {
+        #output .rec-item {
             color: #c4b5fd;
         }
 
-        #output .json-null {
+        #output .rec-explanation {
+            color: #9ca3af;
+        }
+
+        #output .shopping-header {
+            color: #fca5a5;
+            font-weight: bold;
+        }
+
+        #output .shopping-item {
             color: #fca5a5;
         }
 
-        #output .json-bracket {
-            color: #e2e8f0;
+        #output .error-text {
+            color: #f87171;
+            font-weight: bold;
+        }
+
+        #output .empty-text {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        .wardrobe-status {
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .wardrobe-status.loaded {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .wardrobe-status.not-loaded {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .wardrobe-status.error {
+            background: #fee2e2;
+            color: #991b1b;
         }
 
         .hint {
-            font-size: 13px;
-            color: #6b7280;
-            margin-top: 8px;
-        }
-
-        .hint code {
-            background: #e5e7eb;
-            padding: 2px 6px;
-            border-radius: 4px;
             font-size: 12px;
-        }
-
-        .error-detail {
-            color: #dc2626;
-            font-weight: 600;
+            color: #6b7280;
+            margin-top: 4px;
         }
 
         .hidden {
@@ -191,150 +275,303 @@
 </head>
 <body>
     <div class="container">
-        <h1>🧥 Рекомендации по одежде</h1>
+        <h1>🧥 Подбор одежды по погоде</h1>
 
+        <!-- Блок 1: Выбор дат -->
         <div class="card">
-            <h2>📋 Параметры запроса</h2>
-            <div class="form-group">
-                <label for="datesInput">Даты (JSON-массив строк, формат ГГГГ-ММ-ДД)</label>
-                <textarea id="datesInput" placeholder='["2026-06-01", "2026-06-15"]'></textarea>
+            <h2>📅 Выбор дат</h2>
+            <p style="font-size: 14px; color: #6b7280; margin-bottom: 12px;">
+                Выберите начальную и конечную дату для получения рекомендаций.
+            </p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="startDate">От:</label>
+                    <input type="date" id="startDate">
+                </div>
+                <div class="form-group">
+                    <label for="endDate">До:</label>
+                    <input type="date" id="endDate">
+                </div>
             </div>
+        </div>
+
+        <!-- Блок 2: Загрузка гардероба -->
+        <div class="card">
+            <h2>📂 Загрузка гардероба</h2>
             <div class="form-group">
-                <label for="wardrobeInput">Гардероб (JSON-объект)</label>
-                <textarea id="wardrobeInput" placeholder='{ "categories": { ... } }'></textarea>
+                <label for="wardrobeFile">Выберите JSON-файл гардероба:</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="wardrobeFile" accept=".json">
+                    <button class="btn btn-secondary" id="loadWardrobeBtn" onclick="uploadWardrobe()">
+                        Загрузить гардероб из JSON
+                    </button>
+                </div>
+                <div class="hint">Файл должен быть в формате JSON со структурой { "categories": { ... } }</div>
             </div>
+            <div id="wardrobeStatus" class="wardrobe-status not-loaded">
+                ✗ Гардероб не загружен
+            </div>
+        </div>
+
+        <!-- Блок 3: Кнопка получения рекомендаций -->
+        <div class="card">
             <div class="actions">
-                <button class="btn" id="sendBtn" onclick="sendRequest()">🚀 Отправить</button>
-                <button class="btn btn-secondary" onclick="loadExample()">📂 Загрузить пример</button>
+                <button class="btn" id="recommendBtn" onclick="getRecommendations()">
+                    🚀 Получить рекомендации
+                </button>
+                <button class="btn btn-secondary" onclick="clearOutput()">
+                    🗑 Очистить вывод
+                </button>
                 <span class="status" id="status">Готово</span>
             </div>
         </div>
 
+        <!-- Блок 4: Вывод результатов -->
         <div class="card">
-            <h2>📤 Ответ сервера</h2>
+            <h2>📋 Рекомендации</h2>
             <pre id="output">Ожидание запроса...</pre>
         </div>
     </div>
 
     <script>
-        // Пример данных для быстрой загрузки
-        const EXAMPLE_DATES = JSON.stringify(
-            ["2026-06-01", "2026-06-15", "2026-07-01", "2026-12-25", "2027-01-01"],
-            null,
-            2
-        );
+        // ─── Состояние приложения ────────────────────────────────────────────────
 
-        const EXAMPLE_WARDROBE = JSON.stringify({
-            "categories": {
-                "headwear": [
-                    { "name": "Шапка зимняя", "temperature_range": { "min": -30, "max": -5 }, "material": "шерсть" },
-                    { "name": "Кепка", "temperature_range": { "min": 10, "max": 30 }, "material": "хлопок" },
-                    { "name": "Панама", "temperature_range": { "min": 20, "max": 40 }, "material": "хлопок" }
-                ],
-                "outerwear": [
-                    { "name": "Пуховик", "temperature_range": { "min": -30, "max": -10 }, "material": "пух" },
-                    { "name": "Куртка демисезонная", "temperature_range": { "min": -5, "max": 10 }, "material": "полиэстер" },
-                    { "name": "Ветровка", "temperature_range": { "min": 10, "max": 20 }, "material": "нейлон" }
-                ],
-                "footwear": [
-                    { "name": "Валенки", "temperature_range": { "min": -30, "max": -10 }, "material": "войлок" },
-                    { "name": "Ботинки зимние", "temperature_range": { "min": -15, "max": 0 }, "material": "кожа" },
-                    { "name": "Кроссовки", "temperature_range": { "min": 10, "max": 30 }, "material": "текстиль" },
-                    { "name": "Резиновые сапоги", "temperature_range": { "min": 5, "max": 20 }, "material": "резина" }
-                ],
-                "accessories": [
-                    { "name": "Шарф", "temperature_range": { "min": -30, "max": -5 }, "material": "шерсть" },
-                    { "name": "Перчатки", "temperature_range": { "min": -30, "max": 0 }, "material": "шерсть" },
-                    { "name": "Солнцезащитные очки", "temperature_range": { "min": 15, "max": 40 }, "material": "пластик" }
-                ]
-            }
-        }, null, 2);
+        /** @type {object|null} Загруженный гардероб */
+        let loadedWardrobe = null;
 
-        function loadExample() {
-            document.getElementById('datesInput').value = EXAMPLE_DATES;
-            document.getElementById('wardrobeInput').value = EXAMPLE_WARDROBE;
-            setStatus('Пример загружен', 'success');
-        }
+        /** @type {string|null} Имя загруженного файла */
+        let loadedFilename = null;
 
+
+        // ─── Вспомогательные функции ─────────────────────────────────────────────
+
+        /**
+         * Устанавливает текст и стиль статусной строки.
+         * @param {string} msg
+         * @param {string} [type] - 'loading' | 'success' | 'error' | ''
+         */
         function setStatus(msg, type) {
             const el = document.getElementById('status');
             el.textContent = msg;
             el.className = 'status' + (type ? ' ' + type : '');
         }
 
-        function syntaxHighlight(json) {
-            if (typeof json !== 'string') {
-                json = JSON.stringify(json, null, 2);
-            }
-            json = json.replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
-            return json.replace(
-                /("(?:[^"\\]|\\.)*")(?=\s*:)|("(?:[^"\\]|\\.)*")|(\b\d+\.?\d*\b)|(\btrue\b|\bfalse\b)|(\bnull\b)/g,
-                function (match, key, str, num, bool, nul) {
-                    if (key) return '<span class="json-key">' + key + '</span>';
-                    if (str) return '<span class="json-string">' + str + '</span>';
-                    if (num) return '<span class="json-number">' + num + '</span>';
-                    if (bool) return '<span class="json-boolean">' + bool + '</span>';
-                    if (nul) return '<span class="json-null">' + nul + '</span>';
-                    return match;
-                }
-            );
+        /**
+         * Устанавливает статус загрузки гардероба.
+         * @param {string} msg
+         * @param {'loaded'|'not-loaded'|'error'} type
+         */
+        function setWardrobeStatus(msg, type) {
+            const el = document.getElementById('wardrobeStatus');
+            el.textContent = msg;
+            el.className = 'wardrobe-status ' + type;
         }
 
-        async function sendRequest() {
-            const sendBtn = document.getElementById('sendBtn');
-            const output = document.getElementById('output');
+        /**
+         * Форматирует текст рекомендаций с HTML-подсветкой.
+         * @param {string} text - сырой текст из format_recommendations()
+         * @returns {string} HTML с цветовой разметкой
+         */
+        function highlightRecommendations(text) {
+            // Экранируем HTML
+            let html = text
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>');
 
-            // Парсим даты
-            let dates;
-            try {
-                dates = JSON.parse(document.getElementById('datesInput').value);
-                if (!Array.isArray(dates)) throw new Error('Даты должны быть массивом');
-            } catch (e) {
-                setStatus('Ошибка: некорректный JSON в поле "Даты"', 'error');
-                output.innerHTML = '<span class="error-detail">❌ Ошибка парсинга дат:</span>\n' + e.message;
+            // Подсветка заголовков секций (строки с ===)
+            html = html.replace(/^={3,}$/gm, '<span class="section-header">$&</span>');
+
+            // Подсветка "РЕКОМЕНДАЦИИ ПО ОДЕЖДЕ"
+            html = html.replace(/^РЕКОМЕНДАЦИИ ПО ОДЕЖДЕ$/gm, '<span class="section-header">$&</span>');
+
+            // Подсветка дат [Дата] ...
+            html = html.replace(/^(\[Дата\] .+)$/gm, '<span class="date-header">$1</span>');
+
+            // Подсветка погоды [Темп] ...
+            html = html.replace(/^(\[Темп\] .+)$/gm, '<span class="weather-info">$1</span>');
+
+            // Подсветка [Одежда]
+            html = html.replace(/^(\s*\[Одежда\] .+)$/gm, '<span class="rec-item">$1</span>');
+
+            // Подсветка [Купить]
+            html = html.replace(/^(\s*\[Купить\] .+)$/gm, '<span class="shopping-header">$1</span>');
+
+            // Подсветка [!!]
+            html = html.replace(/^(\s*\[!!\] .+)$/gm, '<span class="error-text">$1</span>');
+
+            // Подсветка "нет подходящей одежды"
+            html = html.replace(/(нет подходящей одежды)/gi, '<span class="empty-text">$1</span>');
+
+            return html;
+        }
+
+
+        // ─── Загрузка гардероба ──────────────────────────────────────────────────
+
+        async function uploadWardrobe() {
+            const fileInput = document.getElementById('wardrobeFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                setWardrobeStatus('✗ Выберите JSON-файл гардероба', 'error');
                 return;
             }
 
-            // Парсим гардероб
-            let wardrobe;
-            try {
-                wardrobe = JSON.parse(document.getElementById('wardrobeInput').value);
-                if (typeof wardrobe !== 'object' || wardrobe === null) {
-                    throw new Error('Гардероб должен быть объектом');
-                }
-            } catch (e) {
-                setStatus('Ошибка: некорректный JSON в поле "Гардероб"', 'error');
-                output.innerHTML = '<span class="error-detail">❌ Ошибка парсинга гардероба:</span>\n' + e.message;
+            if (!file.name.toLowerCase().endsWith('.json')) {
+                setWardrobeStatus('✗ Допустимы только файлы с расширением .json', 'error');
                 return;
             }
 
-            // Отправка
-            sendBtn.disabled = true;
-            setStatus('⏳ Отправка запроса...', 'loading');
-            output.textContent = '⏳ Отправка запроса...';
+            const loadBtn = document.getElementById('loadWardrobeBtn');
+            loadBtn.disabled = true;
+            setWardrobeStatus('⏳ Загрузка...', 'not-loaded');
 
             try {
-                const response = await fetch('/recommend', {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch('/upload-wardrobe', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ dates, wardrobe }),
+                    body: formData,
                 });
 
                 const result = await response.json();
-                output.innerHTML = syntaxHighlight(result);
 
                 if (result.success) {
-                    setStatus('✅ Успешно', 'success');
+                    loadedWardrobe = result.wardrobe;
+                    loadedFilename = result.filename;
+                    setWardrobeStatus(
+                        `✓ Гардероб загружен: ${result.filename}`,
+                        'loaded'
+                    );
+                    setStatus('✅ Гардероб загружен', 'success');
                 } else {
+                    loadedWardrobe = null;
+                    loadedFilename = null;
+                    setWardrobeStatus(`✗ ${result.error}`, 'error');
+                    setStatus('❌ Ошибка загрузки', 'error');
+                }
+            } catch (e) {
+                loadedWardrobe = null;
+                loadedFilename = null;
+                setWardrobeStatus('✗ Ошибка сети при загрузке файла', 'error');
+                setStatus('❌ Ошибка сети', 'error');
+            } finally {
+                loadBtn.disabled = false;
+            }
+        }
+
+
+        // ─── Получение рекомендаций ──────────────────────────────────────────────
+
+        async function getRecommendations() {
+            const output = document.getElementById('output');
+            const recommendBtn = document.getElementById('recommendBtn');
+
+            // 1. Проверка загрузки гардероба
+            if (!loadedWardrobe) {
+                setStatus('❌ Сначала загрузите гардероб', 'error');
+                output.innerHTML = '<span class="error-text">❌ Ошибка:</span>\nСначала загрузите гардероб из JSON-файла.';
+                return;
+            }
+
+            // 2. Сбор дат
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            if (!startDate || !endDate) {
+                setStatus('❌ Выберите начальную и конечную дату', 'error');
+                output.innerHTML = '<span class="error-text">❌ Ошибка:</span>\nВыберите начальную и конечную дату.';
+                return;
+            }
+
+            // Генерируем список дат в диапазоне
+            const dates = [];
+            let current = new Date(startDate);
+            const end = new Date(endDate);
+
+            if (current > end) {
+                [current, end] = [end, current]; // меняем местами если start > end
+            }
+
+            while (current <= end) {
+                const y = current.getFullYear();
+                const m = String(current.getMonth() + 1).padStart(2, '0');
+                const d = String(current.getDate()).padStart(2, '0');
+                dates.push(`${y}-${m}-${d}`);
+                current.setDate(current.getDate() + 1);
+            }
+
+            if (dates.length === 0) {
+                setStatus('❌ Выберите хотя бы одну дату', 'error');
+                output.innerHTML = '<span class="error-text">❌ Ошибка:</span>\nВыберите хотя бы одну дату.';
+                return;
+            }
+
+            // 3. Отправка запроса
+            recommendBtn.disabled = true;
+            setStatus('⏳ Получение рекомендаций...', 'loading');
+            output.textContent = '⏳ Получение рекомендаций...';
+
+            try {
+                const response = await fetch('/recommend-form', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        dates: dates,
+                        wardrobe: loadedWardrobe,
+                    }),
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    output.innerHTML = highlightRecommendations(result.formatted);
+                    setStatus('✅ Рекомендации получены', 'success');
+                } else {
+                    output.innerHTML =
+                        '<span class="error-text">❌ Ошибка сервера:</span>\n' +
+                        (result.error || 'Неизвестная ошибка');
                     setStatus('❌ Ошибка сервера', 'error');
                 }
             } catch (e) {
+                output.innerHTML =
+                    '<span class="error-text">❌ Ошибка сети:</span>\n' + e.message;
                 setStatus('❌ Ошибка сети', 'error');
-                output.innerHTML = '<span class="error-detail">❌ Ошибка сети:</span>\n' + e.message;
             } finally {
-                sendBtn.disabled = false;
+                recommendBtn.disabled = false;
             }
         }
+
+
+        // ─── Очистка вывода ──────────────────────────────────────────────────────
+
+        function clearOutput() {
+            document.getElementById('output').textContent = 'Ожидание запроса...';
+            setStatus('Готово', '');
+        }
+
+
+        // ─── Инициализация: устанавливаем даты по умолчанию ──────────────────────
+
+        (function initDates() {
+            const today = new Date();
+            // Начало текущего месяца
+            const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            // Конец текущего месяца
+            const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+            const fmt = (d) => {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            };
+
+            document.getElementById('startDate').value = fmt(startOfMonth);
+            document.getElementById('endDate').value = fmt(endOfMonth);
+        })();
     </script>
 </body>
 </html>

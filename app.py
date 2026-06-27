@@ -1,9 +1,10 @@
 """
-Flask-интерфейс для получения рекомендаций по одежде через HTTP-запросы.
+Flask-интерфейс для получения рекомендаций по одежде через веб-форму.
 
 Маршруты:
-    GET  /          — HTML-форма для тестирования
-    POST /recommend — получение рекомендаций (JSON -> JSON)
+    GET  /                — HTML-форма с календарём и загрузкой гардероба
+    POST /upload-wardrobe — загрузка JSON-файла гардероба на сервер
+    POST /recommend-form  — получение рекомендаций (форма -> отформатированный текст)
 
 Запуск:
     python app.py
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 from typing import Any
 
 from flask import Flask, jsonify, render_template, request
@@ -29,11 +31,14 @@ from core.weather_aggregator import get_weather_for_dates
 
 app = Flask(__name__)
 
+# Максимальный размер загружаемого файла — 1 MB
+app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024
+
 
 # ─── Вспомогательные функции ──────────────────────────────────────────────────
 
 
-def _load_json_payload() -> dict[str, Any] | None:
+def _load_json_from_request() -> dict[str, Any] | None:
     """
     Извлекает и парсит JSON из тела запроса.
 
@@ -49,54 +54,106 @@ def _load_json_payload() -> dict[str, Any] | None:
         return None
 
 
-def _validate_request_payload(payload: dict[str, Any]) -> list[str]:
-    """
-    Проверяет наличие обязательных полей в запросе.
-
-    Параметры:
-        payload: словарь, полученный из JSON-тела запроса
-
-    Возвращает:
-        список ошибок (пустой, если все поля присутствуют)
-    """
-    errors: list[str] = []
-
-    if "dates" not in payload:
-        errors.append("Отсутствует обязательное поле 'dates'.")
-    if "wardrobe" not in payload:
-        errors.append("Отсутствует обязательное поле 'wardrobe'.")
-
-    return errors
-
-
 # ─── Маршруты ─────────────────────────────────────────────────────────────────
 
 
 @app.route("/", methods=["GET"])
 def index():
-    """Главная страница с HTML-формой для тестирования."""
+    """Главная страница с HTML-формой, календарём и загрузкой гардероба."""
     return render_template("index.html")
 
 
-@app.route("/recommend", methods=["POST"])
-def recommend():
+@app.route("/upload-wardrobe", methods=["POST"])
+def upload_wardrobe():
     """
-    Принимает JSON с полями dates и wardrobe, возвращает JSON с рекомендациями.
+    Загружает JSON-файл гардероба на сервер.
 
-    Ожидаемый JSON-запрос:
-        {
-            "dates": ["2026-06-01", "2026-06-15"],
-            "wardrobe": { "categories": { ... } }
-        }
+    Ожидает multipart/form-data с полем 'file' — JSON-файл гардероба.
 
     Возвращает:
         JSON с ключами:
             - success: true/false
-            - data: список рекомендаций (при успехе)
+            - filename: имя загруженного файла (при успехе)
+            - wardrobe: содержимое гардероба (при успехе)
+            - error: сообщение об ошибке (при неудаче)
+    """
+    # Проверка, что файл передан
+    if "file" not in request.files:
+        return jsonify({
+            "success": False,
+            "error": "Файл не передан. Используйте поле 'file' в multipart/form-data.",
+        }), 400
+
+    file = request.files["file"]
+
+    if file.filename == "":
+        return jsonify({
+            "success": False,
+            "error": "Имя файла не может быть пустым.",
+        }), 400
+
+    # Проверка расширения
+    if not file.filename.lower().endswith(".json"):
+        return jsonify({
+            "success": False,
+            "error": "Допустимы только файлы с расширением .json.",
+        }), 400
+
+    # Чтение и парсинг JSON
+    try:
+        content = file.read().decode("utf-8")
+        wardrobe_data = json.loads(content)
+    except json.JSONDecodeError as e:
+        return jsonify({
+            "success": False,
+            "error": f"Некорректный JSON в файле: {e}",
+        }), 400
+    except UnicodeDecodeError:
+        return jsonify({
+            "success": False,
+            "error": "Файл должен быть в кодировке UTF-8.",
+        }), 400
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": f"Ошибка при чтении файла: {e}",
+        }), 400
+
+    # Валидация структуры гардероба через ядро
+    try:
+        from core.recommendation_builder import validate_wardrobe_data
+
+        validate_wardrobe_data(wardrobe_data)
+    except InvalidWardrobeError as e:
+        return jsonify({
+            "success": False,
+            "error": f"Некорректная структура гардероба: {e}",
+        }), 400
+
+    return jsonify({
+        "success": True,
+        "filename": file.filename,
+        "wardrobe": wardrobe_data,
+    }), 200
+
+
+@app.route("/recommend-form", methods=["POST"])
+def recommend_form():
+    """
+    Принимает данные из формы, возвращает отформатированные рекомендации.
+
+    Ожидает JSON с полями:
+        - dates: список строк с датами в формате ГГГГ-ММ-ДД
+        - wardrobe: объект гардероба
+
+    Возвращает:
+        JSON с ключами:
+            - success: true/false
+            - formatted: отформатированный текст рекомендаций (при успехе)
             - error: сообщение об ошибке (при неудаче)
     """
     # 1. Проверка, что тело — валидный JSON
-    payload = _load_json_payload()
+    payload = _load_json_from_request()
     if payload is None:
         return jsonify({
             "success": False,
@@ -105,11 +162,17 @@ def recommend():
         }), 400
 
     # 2. Проверка наличия обязательных полей
-    validation_errors = _validate_request_payload(payload)
-    if validation_errors:
+    if "dates" not in payload:
         return jsonify({
             "success": False,
-            "error": "; ".join(validation_errors),
+            "error": "Отсутствует обязательное поле 'dates'.",
+        }), 400
+
+    if "wardrobe" not in payload:
+        return jsonify({
+            "success": False,
+            "error": "Отсутствует обязательное поле 'wardrobe'. "
+                     "Сначала загрузите гардероб.",
         }), 400
 
     dates: list[str] = payload["dates"]
@@ -148,10 +211,15 @@ def recommend():
             "error": f"Внутренняя ошибка сервера: {exc}",
         }), 500
 
-    # 5. Успешный ответ
+    # 5. Форматирование результата через ядро
+    formatted = format_recommendations(recommendations)
+
+    # TODO: реализовать реальный вызов интеграции с маркетплейсами
+    # TODO: реализовать реальный вызов отправки в мессенджеры
+
     return jsonify({
         "success": True,
-        "data": recommendations,
+        "formatted": formatted,
     }), 200
 
 

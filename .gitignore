@@ -1,0 +1,32 @@
+# Виртуальное окружение
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Логи и временные файлы
+*.log
+*.tmp
+
+# Jupyter (если появится)
+.ipynb_checkpoints/
+# Gigacode / Roo Code
+.gigacode/

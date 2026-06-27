@@ -1,0 +1,77 @@
+{
+  "categories": {
+    "headwear": [
+      {
+        "name": "Шапка зимняя",
+        "temperature_range": { "min": -30, "max": -5 },
+        "material": "шерсть"
+      },
+      {
+        "name": "Кепка",
+        "temperature_range": { "min": 10, "max": 30 },
+        "material": "хлопок"
+      },
+      {
+        "name": "Панама",
+        "temperature_range": { "min": 20, "max": 40 },
+        "material": "хлопок"
+      }
+    ],
+    "outerwear": [
+      {
+        "name": "Пуховик",
+        "temperature_range": { "min": -30, "max": -10 },
+        "material": "пух"
+      },
+      {
+        "name": "Куртка демисезонная",
+        "temperature_range": { "min": -5, "max": 10 },
+        "material": "полиэстер"
+      },
+      {
+        "name": "Ветровка",
+        "temperature_range": { "min": 10, "max": 20 },
+        "material": "нейлон"
+      }
+    ],
+    "footwear": [
+      {
+        "name": "Валенки",
+        "temperature_range": { "min": -30, "max": -10 },
+        "material": "войлок"
+      },
+      {
+        "name": "Ботинки зимние",
+        "temperature_range": { "min": -15, "max": 0 },
+        "material": "кожа"
+      },
+      {
+        "name": "Кроссовки",
+        "temperature_range": { "min": 10, "max": 30 },
+        "material": "текстиль"
+      },
+      {
+        "name": "Резиновые сапоги",
+        "temperature_range": { "min": 5, "max": 20 },
+        "material": "резина"
+      }
+    ],
+    "accessories": [
+      {
+        "name": "Шарф",
+        "temperature_range": { "min": -30, "max": -5 },
+        "material": "шерсть"
+      },
+      {
+        "name": "Перчатки",
+        "temperature_range": { "min": -30, "max": 0 },
+        "material": "шерсть"
+      },
+      {
+        "name": "Солнцезащитные очки",
+        "temperature_range": { "min": 15, "max": 40 },
+        "material": "пластик"
+      }
+    ]
+  }
+}

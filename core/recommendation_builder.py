@@ -268,11 +268,11 @@ def format_recommendations(recommendations: list[dict[str, Any]]) -> str:
 
     for day in recommendations:
         lines.append("")
-        lines.append(f"📅 Дата: {day['date']}")
+        lines.append(f"[Дата] {day['date']}")
         lines.append("-" * 40)
         w = day["weather"]
         lines.append(
-            f"🌡  Днём: {w['temp_day']:.1f}°C  |  "
+            f"[Темп] Днём: {w['temp_day']:.1f}°C  |  "
             f"Ночью: {w['temp_night']:.1f}°C  |  "
             f"Осадки: {w['precipitation']}  |  "
             f"Ветер: {w['wind_speed']} м/с"
@@ -280,18 +280,18 @@ def format_recommendations(recommendations: list[dict[str, Any]]) -> str:
         lines.append("")
 
         if day["recommendations"]:
-            lines.append("  👕 Рекомендуемые вещи:")
+            lines.append("  [Одежда] Рекомендуемые вещи:")
             for rec in day["recommendations"]:
-                lines.append(f"    • [{rec['category']}] {rec['item']}")
+                lines.append(f"    * [{rec['category']}] {rec['item']}")
                 lines.append(f"      {rec['explanation']}")
         else:
-            lines.append("  ❌ Нет подходящих вещей ни в одной категории.")
+            lines.append("  [!!] Нет подходящих вещей ни в одной категории.")
 
         if day["shopping_list"]:
             lines.append("")
-            lines.append("  🛒 Список покупок:")
+            lines.append("  [Купить] Список покупок:")
             for suggestion in day["shopping_list"]:
-                lines.append(f"    • {suggestion}")
+                lines.append(f"    * {suggestion}")
 
         lines.append("")
 

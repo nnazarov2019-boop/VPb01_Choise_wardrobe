@@ -9,6 +9,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from core.integrations import (
+    search_marketplace_item,
+    send_telegram_reminder,
+)
 from core.wardrobe_engine import pick_clothing, validate_wardrobe
 
 
@@ -237,8 +241,18 @@ def build_recommendations(
             "shopping_list": shopping_list,
         }
 
-        # TODO: реализовать реальный вызов интеграции с маркетплейсами
-        # TODO: реализовать реальный вызов отправки в мессенджеры
+        # Заглушка: поиск на маркетплейсе для отсутствующих категорий
+        if shopping_list:
+            for category in missing_categories:
+                search_marketplace_item(query=category, category=category)
+
+        # Заглушка: отправка напоминания в Telegram
+        if recommendations:
+            summary = (
+                f"Рекомендации на {date}: "
+                f"подобрано {len(recommendations)} вещей"
+            )
+            send_telegram_reminder(chat_id="default", text=summary)
 
         results.append(day_result)
 

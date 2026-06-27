@@ -21,6 +21,10 @@ from typing import Any
 
 from flask import Flask, jsonify, render_template, request
 
+from core.integrations import (
+    search_marketplace_item,
+    send_telegram_reminder,
+)
 from core.recommendation_builder import (
     InvalidDatesError,
     InvalidWardrobeError,
@@ -214,8 +218,12 @@ def recommend_form():
     # 5. Форматирование результата через ядро
     formatted = format_recommendations(recommendations)
 
-    # TODO: реализовать реальный вызов интеграции с маркетплейсами
-    # TODO: реализовать реальный вызов отправки в мессенджеры
+    # Заглушки внешних интеграций
+    search_marketplace_item(query="кроссовки", category="обувь")
+    send_telegram_reminder(
+        chat_id="default",
+        text="Рекомендации по одежде готовы. Проверьте в приложении.",
+    )
 
     return jsonify({
         "success": True,

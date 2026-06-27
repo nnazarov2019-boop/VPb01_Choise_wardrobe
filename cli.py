@@ -21,6 +21,11 @@ for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8", errors="replace")
 
+from core.integrations import (
+    search_marketplace_item,
+    send_max_reminder,
+    send_vk_reminder,
+)
 from core.weather_aggregator import get_weather_for_dates
 from core.wardrobe_engine import validate_wardrobe
 from core.recommendation_builder import (
@@ -124,8 +129,10 @@ def main() -> None:
     # TODO: реализовать реальный вызов внешнего API погоды
     weather_forecasts = get_weather_for_dates(dates_data)
 
-    # TODO: реализовать реальный вызов интеграции с маркетплейсами
-    # TODO: реализовать реальный вызов отправки в мессенджеры
+    # Заглушки внешних интеграций
+    search_marketplace_item(query="куртка", category="верхняя одежда")
+    send_max_reminder(chat_id="default", text="Проверьте рекомендации на сегодня")
+    send_vk_reminder(user_id="default", text="У вас новые рекомендации по одежде")
 
     # Формирование рекомендаций
     try:

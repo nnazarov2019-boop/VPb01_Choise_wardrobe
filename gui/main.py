@@ -32,6 +32,10 @@ except ImportError:
     Calendar = None  # type: ignore
     DateEntry = None  # type: ignore
 
+from core.integrations import (
+    search_marketplace_item,
+    send_vk_reminder,
+)
 from core.weather_aggregator import get_weather_for_dates
 from core.recommendation_builder import (
     build_recommendations,
@@ -370,8 +374,12 @@ class WardrobeApp:
             self._show_error(f"Ошибка получения прогноза погоды: {e}")
             return
 
-        # TODO: реализовать реальный вызов интеграции с маркетплейсами
-        # TODO: реализовать реальный вызов отправки в мессенджеры
+        # Заглушки внешних интеграций
+        search_marketplace_item(query="шапка", category="головные уборы")
+        send_vk_reminder(
+            user_id="default",
+            text="Ваши рекомендации по одежде готовы!",
+        )
 
         # Формирование рекомендаций через ядро
         try:

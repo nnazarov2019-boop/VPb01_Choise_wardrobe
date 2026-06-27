@@ -54,10 +54,77 @@ python -m gui.app
 ### Flask (веб-интерфейс)
 
 ```bash
-python -m gui.web_app
+python app.py
 ```
 
-> *Заглушка — будет реализовано в следующих итерациях.*
+или
+
+```bash
+flask run
+```
+
+После запуска откройте в браузере: http://127.0.0.1:5000
+
+#### Проверка через curl
+
+```bash
+curl -X POST http://127.0.0.1:5000/recommend ^
+  -H "Content-Type: application/json" ^
+  -d "{\"dates\":[\"2026-06-01\",\"2026-12-25\"],\"wardrobe\":{\"categories\":{\"headwear\":[{\"name\":\"Кепка\",\"temperature_range\":{\"min\":10,\"max\":30},\"material\":\"хлопок\"},{\"name\":\"Шапка зимняя\",\"temperature_range\":{\"min\":-30,\"max\":-5},\"material\":\"шерсть\"}],\"outerwear\":[{\"name\":\"Ветровка\",\"temperature_range\":{\"min\":10,\"max\":20},\"material\":\"нейлон\"},{\"name\":\"Пуховик\",\"temperature_range\":{\"min\":-30,\"max\":-10},\"material\":\"пух\"}]}}}"
+```
+
+#### Пример JSON-запроса
+
+```json
+{
+    "dates": ["2026-06-01", "2026-12-25"],
+    "wardrobe": {
+        "categories": {
+            "headwear": [
+                { "name": "Кепка", "temperature_range": { "min": 10, "max": 30 }, "material": "хлопок" },
+                { "name": "Шапка зимняя", "temperature_range": { "min": -30, "max": -5 }, "material": "шерсть" }
+            ],
+            "outerwear": [
+                { "name": "Ветровка", "temperature_range": { "min": 10, "max": 20 }, "material": "нейлон" },
+                { "name": "Пуховик", "temperature_range": { "min": -30, "max": -10 }, "material": "пух" }
+            ]
+        }
+    }
+}
+```
+
+#### Пример JSON-ответа
+
+```json
+{
+    "success": true,
+    "data": [
+        {
+            "date": "2026-06-01",
+            "weather": {
+                "temp_day": 22.0,
+                "temp_night": 13.0,
+                "precipitation": "ясно",
+                "wind_speed": 3.0
+            },
+            "recommendations": [
+                {
+                    "category": "headwear",
+                    "item": "Кепка",
+                    "explanation": "Кепка — подходит для температуры 17.5°C."
+                },
+                {
+                    "category": "outerwear",
+                    "item": "Ветровка",
+                    "explanation": "Ветровка — подходит для температуры 17.5°C."
+                }
+            ],
+            "missing_categories": [],
+            "shopping_list": []
+        }
+    ]
+}
+```
 
 ## Структура проекта
 

@@ -314,3 +314,28 @@ pytest -v
 - Внешние интеграции (Telegram, VK, Max, маркетплейсы) — заглушки.
   TODO: реализовать реальные вызовы API.
 - Все заглушки помечены комментариями `# TODO: реализовать реальный вызов`.
+
+## История коммитов
+commit 248f7b191e9adc9b18627e323578ce2a09f05038 (HEAD -> master)
+Author: n2mi <nicksx@rambler.ru>
+Date:   Sat Jun 27 14:54:09 2026 +0300
+
+    Оформление и подготовка для отчёта перед куратором
+
+commit 280d1646042ac94fecec982f6254a3692d4b413e
+Author: n2mi <nicksx@rambler.ru>
+Date:   Sat Jun 27 14:06:20 2026 +0300
+
+    Заглушки внешних интеграций: мессенджеры и маркетплейсы
+
+commit 177250dea859faf3596fd8902c7120c59b2c349d
+Author: n2mi <nicksx@rambler.ru>
+Date:   Sat Jun 27 14:02:05 2026 +0300
+
+    Версия GUI переделана под flask
+
+commit e3ab4e4dccc03605d3d8bd5ddca2360ea4c23dc4
+Author: n2mi <nicksx@rambler.ru>
+Date:   Sat Jun 27 13:52:15 2026 +0300
+
+    GUI на Tkinter: календарь, загрузка гардероба, вывод рекомендаций
